@@ -540,8 +540,9 @@ function parseRepo(input){
 }
 function rangeStart(months){
   if (!months) return 0;
-  const d = new Date();
-  d.setMonth(d.getMonth() - months);
+  const d = new Date(), day = d.getDate();
+  d.setMonth(d.getMonth() - months, 1);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
   return d.getTime();
 }
 function compact(p){
