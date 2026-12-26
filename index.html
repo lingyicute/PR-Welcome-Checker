@@ -591,7 +591,7 @@ async function load(d){
   const alive = () => d === state.data && !signal.aborted;
   setLoading(true);
   setSync('load', d);
-  // 限流（短等待）和网络抖动时自动重试
+  // 限流（短等待）、网络抖动和服务端错误时自动重试
   const request = async path => {
     for (let attempt = 0; ; attempt++) {
       try { return await gh(path, {signal}); }
@@ -606,7 +606,7 @@ async function load(d){
           }
           continue;
         }
-        if (err instanceof TypeError && attempt < 2) { await new Promise(r => setTimeout(r, 1500)); continue; }
+        if ((err instanceof TypeError || err.status >= 500) && attempt < 2) { await new Promise(r => setTimeout(r, 1500)); continue; }
         throw err;
       }
     }
