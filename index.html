@@ -1162,9 +1162,17 @@ $('#range').onchange = e => {
   store.set('range', state.months);
   const d = state.data;
   if (!d) return;
-  // 已读取的数据覆盖新范围时直接重算，否则重新读取
-  const covered = d.done && (!d.months || (state.months && state.months <= d.months));
-  if (covered) render(); else start(d.name);
+  // 缩小范围时沿用已读取的数据，否则重新读取
+  const narrower = !!d.months && !!state.months && state.months <= d.months;
+  if (d.done && (!d.months || narrower)) render();
+  else if (narrower && d.pages) {
+    d.months = state.months;
+    d.start = rangeStart(d.months);
+    if (d.oldest < d.start) d.next = null;
+    render();
+    load(d); // 已停止或出错时接着读，读取中则无操作
+  }
+  else start(d.name);
 };
 $('#method').onchange = e => { state.method = e.target.value; render(); };
 $('#bots').onchange = e => { state.bots = e.target.checked; render(); };
