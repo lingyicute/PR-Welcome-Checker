@@ -289,7 +289,7 @@ td a{color:var(--primary);text-decoration:none}
     </form>
     <div class="opts">
       <label class="sel">时间范围
-        <select class="field" id="range">
+        <select class="field" id="range" autocomplete="off">
           <option value="3">近 3 个月</option>
           <option value="12" selected>近 1 年</option>
           <option value="36">近 3 年</option>
@@ -297,13 +297,13 @@ td a{color:var(--primary);text-decoration:none}
         </select>
       </label>
       <label class="sel">外部判定
-        <select class="field" id="method">
+        <select class="field" id="method" autocomplete="off">
           <option value="smart" selected>智能判定（推荐）</option>
           <option value="head">仅看 PR 源仓库</option>
           <option value="assoc">仅看作者身份</option>
         </select>
       </label>
-      <label><input type="checkbox" id="bots"> 计入机器人</label>
+      <label><input type="checkbox" id="bots" autocomplete="off"> 计入机器人</label>
     </div>
     <div class="examples" id="examples">
       <button type="button" class="chip">lingyicute/StarryPass</button>
