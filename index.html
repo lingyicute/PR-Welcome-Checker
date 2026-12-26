@@ -882,6 +882,7 @@ function renderLine(){
   const el = $('#line');
   if (!el || !current) return;
   const B = current.buckets;
+  const focused = !!el.firstChild && el.firstChild === document.activeElement;
   if (!B.length) { el.innerHTML = '<p class="center">没有已合并的外部 PR，无法绘制趋势</p>'; return; }
   const keys = ['mean', 'median'].filter(k => state.series[k]);
   const max = Math.max(...B.flatMap(b => keys.map(k => b[k] || 0)));
@@ -919,10 +920,12 @@ function renderLine(){
   svg += '<line class="cursor" y1="' + T + '" y2="' + (H - Bm) + '" visibility="hidden"/>';
   el.innerHTML = '<svg class="hit" viewBox="0 0 ' + W + ' ' + H + '" tabindex="0" role="img" aria-label="审查周期趋势折线图，可用左右方向键查看各期数值，完整数据见下方分期明细">' + svg + '</svg><div class="tooltip" hidden></div>';
   const s = el.firstChild, tip = el.lastChild, cur = s.querySelector('.cursor');
-  let idx = B.length - 1;
+  let idx = focused ? B.findIndex(b => b.date.getTime() === +el.dataset.at) : -1;
+  if (idx < 0) idx = B.length - 1;
   const show = i => {
     idx = Math.max(0, Math.min(B.length - 1, i));
     const b = B[idx];
+    el.dataset.at = b.date.getTime();
     cur.setAttribute('x1', x(idx)); cur.setAttribute('x2', x(idx)); cur.setAttribute('visibility', 'visible');
     tip.innerHTML = '<b>' + esc(periodName(b, current.g)) + (b.partial ? '（不完整）' : '') + '</b><br>' +
       (b.n ? '平均 ' + fmtDur(b.mean) + '<br>中位数 ' + fmtDur(b.median) + '<br>合并 ' + b.n + ' 个' : '无合并记录');
@@ -942,6 +945,7 @@ function renderLine(){
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault(); show(idx + (e.key === 'ArrowLeft' ? -1 : 1));
   };
+  if (focused) s.focus({preventScroll: true});
 }
 function periodName(b, g){
   const y = b.date.getFullYear();
