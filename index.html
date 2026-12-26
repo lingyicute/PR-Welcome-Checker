@@ -430,7 +430,8 @@ function snack(msg){
   const el = $('#snack'); el.textContent = msg; el.classList.add('on');
   clearTimeout(snack.t); snack.t = setTimeout(() => el.classList.remove('on'), 3200);
 }
-function authToken(){ return state.mode === 'custom' && state.custom ? state.custom : BUILTIN_TOKEN; }
+function usingCustom(){ return state.mode === 'custom' && !!state.custom; }
+function authToken(){ return usingCustom() ? state.custom : BUILTIN_TOKEN; }
 
 /* ---- GitHub API：先用裸请求，额度用光后才用 Token ---- */
 const BASE_HEADERS = {'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
@@ -521,7 +522,7 @@ function explain(err){
     const w = retryAfter(err);
     return '触发 GitHub 速率限制，约 ' + (w > 90 ? Math.ceil(w / 60) + ' 分钟' : w + ' 秒') + '后重试。可在菜单中使用自己的 Token';
   }
-  if (err.status === 401) return state.mode === 'custom' ? '自定义 Token 无效或已过期，请在菜单中检查' : 'Token 无效 (401)';
+  if (err.status === 401) return usingCustom() ? '自定义 Token 无效或已过期，请在菜单中检查' : 'Token 无效 (401)';
   if (err.status === 404) return '找不到该仓库（不存在、拼写有误，或是私有仓库）';
   if (err instanceof TypeError) return '网络错误，无法连接到 GitHub';
   return 'GitHub 返回错误：' + err.message;
@@ -995,13 +996,13 @@ function syncTokenUI(){
       badge.textContent = '裸请求' + (remTxt ? '（IP: ' + remTxt + '）' : '（免 Token）');
       badge.title = '当前使用当前 IP 裸请求（免 Token）。额度用尽后自动使用 Token。';
     } else {
-      const tokName = state.mode === 'custom' ? '自定义' : '内置';
+      const tokName = usingCustom() ? '自定义' : '内置';
       badge.textContent = 'Token：' + tokName;
       badge.title = '正在使用 ' + tokName + ' Token';
     }
   }
 
-  const tokLabel = state.mode === 'custom' ? '自定义 Token' : '内置 Token';
+  const tokLabel = usingCustom() ? '自定义 Token' : '内置 Token';
   const builtinHint = $('#builtinHint');
   if (builtinHint) {
     if (state.useBare) {
@@ -1127,7 +1128,7 @@ $('#rateBtn').onclick = async () => {
     }
 
     if (tokRes.status === 'fulfilled' && tokRes.value) {
-      const tokLabel = state.mode === 'custom' ? '我的 Token' : '内置 Token';
+      const tokLabel = usingCustom() ? '我的 Token' : '内置 Token';
       lines.push('【' + tokLabel + ' 额度】\n' + fmtRate(tokRes.value));
     } else {
       lines.push('【Token 额度】\n查询失败');
